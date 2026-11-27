@@ -163,6 +163,131 @@ const io=new IntersectionObserver(es=>es.forEach(en=>{
 }),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(s=>io.observe(s));
 
+/* ---------- GALERÍA (coverflow, bloque propio después de la Línea Profesional) ----------
+   Las fotos se mueven con transiciones CSS; el JS solo calcula la posición
+   de cada una respecto a la activa (d = -2…+2; con |d| > 2 queda oculta).
+   Al dar la vuelta, una foto que salta de un lado al otro se recoloca sin
+   transición en el borde nuevo, para que no cruce la galería a la vista. */
+(function galeria(){
+  const g=document.getElementById('galeriaFotos'); if(!g) return;
+  const items=[...g.querySelectorAll('.gal-item')], n=items.length;
+  const fondo=g.querySelector('.gal-fondo'), puntos=g.querySelector('.gal-puntos');
+  const prevD=new Array(n).fill(null), bases=new Array(n).fill('');
+  let act=0, timer=null, visible=false, encima=false, arrastre=null, movido=false;
+
+  items.forEach((it,i)=>{
+    if(it.classList.contains('gal-ancha')){
+      const r=it.querySelector('img').cloneNode();
+      r.className='gal-relleno'; r.alt=''; r.setAttribute('aria-hidden','true'); r.removeAttribute('loading');
+      it.prepend(r);
+    }
+    const brillo=document.createElement('span'); brillo.className='gal-brillo'; it.append(brillo);
+    it.addEventListener('click',()=>{ if(movido) return; if(i!==act){ ir(i); reiniciar(); } });
+
+    // Hover (solo mouse): la foto del centro se inclina hacia el puntero con un
+    // brillo que lo sigue; las de los lados se adelantan un poco y se aclaran.
+    it.addEventListener('pointermove',e=>{
+      if(e.pointerType!=='mouse' || arrastre) return;
+      if(i===act){
+        const r=it.getBoundingClientRect(), x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+        it.classList.add('tiltando');
+        it.style.transform=bases[i]+` rotateX(${(.5-y)*14}deg) rotateY(${(x-.5)*16}deg) scale(1.04)`;
+        it.style.setProperty('--bx',(x*100)+'%'); it.style.setProperty('--by',(y*100)+'%');
+      } else if(!it.classList.contains('asoma')){
+        it.classList.add('asoma');
+        it.style.transform=bases[i]+' translateZ(60px)';
+      }
+    });
+    it.addEventListener('pointerleave',()=>soltarHover(it,i));
+    const b=document.createElement('button');
+    b.type='button'; b.setAttribute('role','tab'); b.setAttribute('aria-label','Foto '+(i+1)+' de '+n);
+    b.addEventListener('click',()=>{ ir(i); reiniciar(); });
+    puntos.append(b);
+  });
+  const dots=[...puntos.children];
+
+  function soltarHover(it,i){
+    it.classList.remove('tiltando','asoma');
+    it.style.transform=bases[i];
+  }
+  function offset(i){ let d=i-act; if(d>n/2) d-=n; if(d<-n/2) d+=n; return d; }
+  function pose(d,paso){
+    const a=Math.abs(d), s=Math.sign(d);
+    return `translate(-50%,-50%) translateX(${d*paso}px) translateZ(${-a*140}px) rotateY(${-s*Math.min(a,1)*30}deg)`;
+  }
+  function pintar(){
+    const paso=Math.min(items[0].offsetWidth*.6,g.clientWidth*.22);
+    items.forEach((it,i)=>{
+      const d=offset(i), a=Math.abs(d), p=prevD[i];
+      if(p!==null && Math.abs(d-p)>2){
+        it.style.transition='none';
+        it.style.transform=pose(Math.sign(d)*3,paso);
+        it.style.opacity=0;
+        void it.offsetWidth;
+        it.style.transition='';
+      }
+      it.classList.remove('tiltando','asoma');
+      bases[i]=pose(d,paso);
+      it.style.transform=bases[i];
+      it.style.opacity=a>2?0:a===2?.5:1;
+      it.style.zIndex=10-a;
+      it.style.pointerEvents=a>2?'none':'';
+      it.classList.toggle('activa',d===0);
+      it.setAttribute('aria-hidden',d!==0);
+      prevD[i]=d;
+    });
+    dots.forEach((b,i)=>{ b.classList.toggle('on',i===act); b.setAttribute('aria-selected',i===act); });
+    const src=items[act].querySelector('img:not(.gal-relleno)').src;
+    if(fondo.src!==src){
+      fondo.style.opacity=0;
+      setTimeout(()=>{ fondo.src=src; fondo.style.opacity=''; }, reduce?0:200);
+    }
+  }
+  function ir(i){ act=(i+n)%n; pintar(); }
+
+  function parar(){ clearInterval(timer); timer=null; }
+  function reiniciar(){
+    parar();
+    if(reduce || !visible || encima || document.hidden) return;
+    timer=setInterval(()=>ir(act+1),5000);
+  }
+
+  g.querySelector('.gal-prev').addEventListener('click',()=>{ ir(act-1); reiniciar(); });
+  g.querySelector('.gal-next').addEventListener('click',()=>{ ir(act+1); reiniciar(); });
+  g.addEventListener('keydown',e=>{
+    if(e.key==='ArrowLeft'){ e.preventDefault(); ir(act-1); reiniciar(); }
+    else if(e.key==='ArrowRight'){ e.preventDefault(); ir(act+1); reiniciar(); }
+  });
+
+  // Deslizar con el dedo o arrastrar con el mouse.
+  g.addEventListener('pointerdown',e=>{
+    if(e.target.closest('button')) return;
+    arrastre={x:e.clientX,y:e.clientY}; movido=false;
+  });
+  g.addEventListener('pointermove',e=>{
+    if(arrastre && Math.abs(e.clientX-arrastre.x)>10) movido=true;
+  });
+  const soltar=e=>{
+    if(!arrastre) return;
+    const dx=e.clientX-arrastre.x, dy=e.clientY-arrastre.y; arrastre=null;
+    if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)){ ir(act+(dx<0?1:-1)); reiniciar(); }
+    setTimeout(()=>{ movido=false; },0);
+  };
+  g.addEventListener('pointerup',soltar);
+  g.addEventListener('pointercancel',()=>{ arrastre=null; movido=false; });
+
+  // Pasa solo cada 5 s mientras se ve; se detiene con el mouse encima o con foco.
+  g.addEventListener('pointerenter',e=>{ if(e.pointerType==='mouse'){ encima=true; parar(); } });
+  g.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse'){ encima=false; reiniciar(); } });
+  g.addEventListener('focusin',()=>{ encima=true; parar(); });
+  g.addEventListener('focusout',()=>{ encima=false; reiniciar(); });
+  new IntersectionObserver(es=>{ visible=es[0].isIntersecting; reiniciar(); },{threshold:.35}).observe(g);
+  document.addEventListener('visibilitychange',reiniciar);
+  addEventListener('resize',pintar);
+
+  pintar();
+})();
+
 /* ---------- QUOTE ---------- */
 const Q={line:'amateur',type:'kit',units:12,long:false};
 const qTotal=document.getElementById('qTotal'), qBreak=document.getElementById('qBreak'), qUnits=document.getElementById('qUnits');
