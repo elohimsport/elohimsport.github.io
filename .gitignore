@@ -4,8 +4,6 @@
 !/.gitignore
 !/.nojekyll
 !/index.html
-# página de revisión: muestra lo nuevo antes de pasarlo a index.html
-!/revision.html
 
 !/css/
 /css/*
