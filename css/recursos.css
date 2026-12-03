@@ -1,0 +1,125 @@
+/* ============================================================
+   MÁS LÍNEAS (bloques de la carpeta "Catálogo recursos")
+   Una galería distinta por bloque: visor con miniaturas (Competencia),
+   lupa (Basket), carrusel (Calentadores), mosaico con visor a pantalla
+   completa (Camisetas polos) y vitrina de producto (Zapatillas).
+   Solo títulos y fotos, sin textos descriptivos.
+   ============================================================ */
+.mas{border-top:1px solid var(--line)}
+.mas-bloque{padding:80px 0;border-top:1px solid var(--line)}
+.mas-bloque:first-child{border-top:0}
+.mas-bloque h2{margin-bottom:28px}
+.mas-flecha{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:#0007;border:1px solid #fff3;color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:background .2s,color .2s,border-color .2s,opacity .2s}
+.mas-flecha:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.mas-flecha:focus-visible,.mas button:focus-visible,.mas-lupa:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mas-flecha svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.mas-flecha:disabled{opacity:.3;pointer-events:none}
+.mas img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+
+/* 1 · COMPETENCIA: foto grande + tira de miniaturas */
+.visor{display:grid;grid-template-columns:1fr 112px;gap:16px;max-width:1040px;margin:0 auto}
+.visor-escena{position:relative;aspect-ratio:16/11;border-radius:20px;overflow:hidden;background:#c1c1c1;touch-action:pan-y}
+.visor-escena img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.visor-escena .mas-flecha{position:absolute;top:50%;transform:translateY(-50%);z-index:2}
+.visor-escena .ant{left:16px}.visor-escena .sig{right:16px}
+.visor-cuenta{position:absolute;left:18px;bottom:14px;z-index:2;font-family:var(--display);font-size:22px;letter-spacing:.08em;color:#231f20}
+.visor-cuenta b{font-weight:400;color:var(--accent)}
+/* la tira mide lo mismo que la foto grande (height:0 + min-height:100%) y se desplaza si no caben las miniaturas */
+.visor-tira{display:flex;flex-direction:column;gap:12px;height:0;min-height:100%;overflow-y:auto;scrollbar-width:none}
+.visor-tira::-webkit-scrollbar{display:none}
+.visor-tira button{flex:none}
+.visor-tira button{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#c1c1c1;opacity:.5;transition:opacity .25s,transform .25s}
+.visor-tira button::after{content:"";position:absolute;inset:0;border-radius:12px;border:2px solid transparent;transition:border-color .25s}
+.visor-tira button:hover{opacity:.85}
+.visor-tira button.on{opacity:1}
+.visor-tira button.on::after{border-color:var(--accent)}
+.visor-tira img{width:100%;height:100%;object-fit:cover}
+
+/* 2 · BASKET: una sola foto, con lupa (pasar el mouse o tocar para acercar) */
+.mas-lupa{position:relative;max-width:min(640px,72vh);margin:0 auto;aspect-ratio:1;border-radius:20px;overflow:hidden;background:#c1c1c1;cursor:zoom-in;touch-action:pan-y}
+.mas-lupa img{width:100%;height:100%;object-fit:contain;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.mas-lupa.zoom{cursor:zoom-out;touch-action:none}
+.mas-lupa.zoom img{transform:scale(2.4);transition:transform .35s cubic-bezier(.2,.8,.2,1),transform-origin .05s linear}
+.lupa-aviso{position:absolute;right:14px;bottom:14px;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:#000a;color:#fff;font-size:11px;letter-spacing:.12em;text-transform:uppercase;pointer-events:none;transition:opacity .25s}
+.lupa-aviso svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.mas-lupa.zoom .lupa-aviso{opacity:0}
+
+/* 3 · CALENTADORES: carrusel horizontal que se pasa con el dedo o las flechas */
+.carril-cab{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}
+.carril-cab h2{margin:0}
+.carril-cab .botones{display:flex;gap:8px}
+.carril-cab .mas-flecha{background:var(--panel);border-color:var(--line)}
+.carril{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding-bottom:4px}
+.carril::-webkit-scrollbar{display:none}
+.carril figure{flex:0 0 calc((100% - 36px)/2.6);scroll-snap-align:start;margin:0;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#c1c1c1}
+.carril img{width:100%;height:100%;object-fit:cover;object-position:center top;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.carril figure:hover img{transform:scale(1.04)}
+.carril-barra{height:3px;border-radius:3px;background:var(--line);margin-top:18px;overflow:hidden}
+.carril-barra span{display:block;height:100%;width:30%;background:var(--accent);border-radius:3px;transform-origin:left}
+
+/* 4 · CAMISETAS POLOS: mosaico; al tocar una foto se abre a pantalla completa */
+.mosaico{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.mosaico button{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:#c1c1c1}
+.mosaico img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.mosaico button:hover img{transform:scale(1.06)}
+.mosaico button::after{content:"";position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;background:#000a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/%3E%3C/svg%3E") center/16px no-repeat;opacity:.9}
+dialog.mas-pantalla{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#000e;color:#fff;overflow:hidden;overscroll-behavior:contain}
+dialog.mas-pantalla::backdrop{background:#000c}
+.pant-foto{position:absolute;inset:64px 76px 60px;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
+.pant-foto img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}
+.pant-x{position:absolute;right:16px;top:16px;width:44px;height:44px;border-radius:12px;border:1px solid #fff4;font-size:16px;color:#fff;z-index:2}
+.pant-x:hover{background:#fff2}
+.mas-pantalla .mas-flecha{position:absolute;top:50%;transform:translateY(-50%);z-index:2}
+.mas-pantalla .ant{left:14px}.mas-pantalla .sig{right:14px}
+.pant-cuenta{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);font-family:var(--display);font-size:20px;letter-spacing:.1em}
+.pant-cuenta b{font-weight:400;color:var(--accent)}
+
+/* 5 · ZAPATILLAS: vitrina de producto (inspirada en el video de referencia) */
+.vitrina{position:relative;border-radius:24px;overflow:hidden;background:radial-gradient(80% 90% at 50% 40%,#d6d8d9,#bfc1c1);color:#231f20;touch-action:pan-y;isolation:isolate}
+.vit-num{position:absolute;left:28px;top:10px;font-family:var(--display);font-size:clamp(120px,20vw,240px);line-height:1;color:#231f2014;pointer-events:none;z-index:0}
+.vit-escena{position:relative;aspect-ratio:1195/760;width:min(100%,860px);margin:0 auto;z-index:1}
+.vit-escena img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 55%;will-change:transform,opacity;
+  /* los bordes de cada foto se funden con el fondo, porque cada una trae un gris distinto */
+  -webkit-mask-image:radial-gradient(closest-side,#000 74%,transparent 100%);mask-image:radial-gradient(closest-side,#000 74%,transparent 100%)}
+.vit-pie{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 24px 22px}
+.vit-selector{display:flex;gap:10px;flex-wrap:wrap}
+.vit-selector button{width:76px;height:58px;border-radius:12px;overflow:hidden;background:#fff;border:2px solid transparent;opacity:.6;transition:opacity .25s,border-color .25s,transform .25s}
+.vit-selector button:hover{opacity:1;transform:translateY(-2px)}
+.vit-selector button.on{opacity:1;border-color:var(--accent)}
+.vit-selector img{width:100%;height:100%;object-fit:cover}
+.vit-cuenta{font-family:var(--display);font-size:26px;letter-spacing:.08em;white-space:nowrap}
+.vit-cuenta b{font-weight:400;color:var(--accent)}
+.vit-botones{display:flex;gap:8px}
+.vitrina .mas-flecha{background:#231f20;border-color:#231f20}
+.vitrina .mas-flecha:hover{background:var(--accent);border-color:var(--accent)}
+
+@media (max-width:900px){
+  .mas-bloque{padding:60px 0}
+  .visor{grid-template-columns:1fr}
+  .visor-escena{aspect-ratio:1}
+  .visor-tira{flex-direction:row;overflow-x:auto;height:auto;min-height:0}
+  .visor-tira::-webkit-scrollbar{display:none}
+  .visor-tira button{flex:0 0 74px}
+  .carril figure{flex-basis:calc((100% - 18px)/1.6)}
+  .mosaico{grid-template-columns:1fr 1fr}
+  .pant-foto{inset:70px 10px 70px}
+  .mas-pantalla .mas-flecha{top:auto;bottom:10px;transform:none}
+  .vit-pie{flex-wrap:wrap;padding:0 16px 18px}
+  .vit-selector{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .vit-selector::-webkit-scrollbar{display:none}
+  .vit-selector button{flex:0 0 64px;height:50px}
+}
+@media (max-width:560px){
+  .visor-escena .mas-flecha{width:38px;height:38px}
+  .visor-escena .ant{left:8px}.visor-escena .sig{right:8px}
+  .carril{gap:12px;margin:0 -16px;padding:0 16px 4px;scroll-padding-left:16px}
+  .carril figure{flex-basis:80%}
+  .carril-cab .botones{display:none}
+  .mosaico{gap:10px}
+  .vit-num{left:16px;top:4px}
+  .vit-escena{aspect-ratio:1195/860}
+}
+@media (prefers-reduced-motion:reduce){
+  .mas *{transition:none!important}
+  .carril{scroll-behavior:auto}
+}
